@@ -158,11 +158,12 @@ h1{font-size:clamp(34px,9.4vw,50px);overflow-wrap:anywhere}
 </style>
 <section id="hist" class="band"><h2 id="htitle">Gespeichert: Push Day</h2><div id="log"></div></section>
 <style>
-#backup>div{padding:20px 18px}#backup p{margin-top:6px}#backup .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#bmsg:empty{display:none}#bmsg{font-weight:600}#bmsg.err{color:var(--red)}
+#backup>div{padding:20px 18px}#backup p{margin-top:6px}#backup .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#btl{display:grid;gap:6px;margin-top:16px;font-weight:600}#btext{width:100%;min-height:96px;resize:vertical;font:500 16px/1.4 Figtree,sans-serif;color:inherit;background:var(--well);border:1px solid var(--rim);border-radius:18px;padding:12px 14px}#bmsg:empty{display:none}#bmsg{font-weight:600}#bmsg.err{color:var(--red)}
 </style>
 <section id="backup" class="band"><div class="glass"><h2>App und Sicherung</h2><p>Deine Trainings liegen nur auf diesem Gerät. Mit einer Sicherung kannst du sie zurückholen oder auf ein neues Handy mitnehmen.</p><p id="binfo" class="last"></p>
-<div class="row"><button type="button" id="bsave" class="main">Sicherung speichern</button><button type="button" id="bload">Sicherung laden</button><button type="button" id="inst" hidden>App installieren</button></div>
-<input type="file" id="bfile" accept=".json,application/json" hidden aria-label="Sicherungsdatei">
+<div class="row"><button type="button" id="bsave" class="main">Sicherung speichern</button><button type="button" id="bload">Sicherung laden</button><button type="button" id="bpaste" aria-expanded="false">Als Text einfügen</button><button type="button" id="inst" hidden>App installieren</button></div>
+<input type="file" id="bfile" hidden aria-label="Sicherungsdatei">
+<label id="btl" for="btext" hidden>Kopierte Sicherung hier einfügen<textarea id="btext" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
 <p id="bmsg" role="status"></p><div class="row" id="bask" hidden><button type="button" id="byes" class="main">Übernehmen</button><button type="button" id="bno">Abbrechen</button></div></div></section>
 </div>
 </main>
@@ -524,12 +525,15 @@ function readBackup(j){ // nur bekannte Felder übernehmen
  return out;
 }
 $("bload").onclick=()=>$("bfile").click();
-$("bfile").onchange=async()=>{const f=$("bfile").files[0];$("bfile").value="";found=null;$("bask").hidden=true;if(!f)return;
- try{found=readBackup(JSON.parse(await f.text()));if(!found.length)throw 0;const n=found.filter(([k])=>k.startsWith("workouts/")).length,p=found.length>n;
-  bsay(`Gefunden: ${[n?n===1?"1 Training":n+" Trainings":"",p?"dein Plan":""].filter(Boolean).join(" und ")}. Vorhandene Trainings bleiben, gleiche werden ersetzt${p?", dein jetziger Plan auch":""}.`);$("bask").hidden=false}
- catch{found=null;bsay("Das ist keine Sicherung vom Trainingslog.",true)}};
-$("bno").onclick=()=>{found=null;$("bask").hidden=true;bsay("")};
-$("byes").onclick=async()=>{if(!found)return;try{await store.many(found);found=null;$("bask").hidden=true;bsay("Sicherung geladen.")}catch{bsay("Laden hat nicht geklappt. Versuch es nochmal.",true)}};
+function check(t){found=null;$("bask").hidden=true;
+ try{const a=t.indexOf("{"),z=t.lastIndexOf("}");found=readBackup(JSON.parse(t.slice(a,z+1)));if(!found.length)throw 0;const n=found.filter(([k])=>k.startsWith("workouts/")).length,p=found.length>n;
+  bsay(`Gefunden: ${[n?n===1?"1 Training":n+" Trainings":"",p?"dein Plan":""].filter(Boolean).join(" und ")}. Vorhandene Trainings bleiben, gleiche werden ersetzt${p?", dein jetziger Plan auch":""}.`);$("bask").hidden=false;$("byes").scrollIntoView({block:"center"})}
+ catch{found=null;bsay("Das ist keine vollständige Sicherung vom Trainingslog.",true)}}
+$("bfile").onchange=async()=>{const f=$("bfile").files[0];$("bfile").value="";if(f)check(await f.text())};
+$("bpaste").onclick=()=>{const h=$("btl").hidden=!$("btl").hidden;$("bpaste").setAttribute("aria-expanded",!h);if(!h)$("btext").focus()};
+$("btext").oninput=()=>{const t=$("btext").value.trim();if(t)check(t);else{found=null;$("bask").hidden=true;bsay("")}};
+$("bno").onclick=()=>{found=null;$("btext").value="";$("bask").hidden=true;bsay("")};
+$("byes").onclick=async()=>{if(!found)return;try{await store.many(found);found=null;$("bask").hidden=true;$("btext").value="";$("btl").hidden=true;$("bpaste").setAttribute("aria-expanded",false);bsay("Fertig! Dein Fortschritt ist da.")}catch{bsay("Laden hat nicht geklappt. Versuch es nochmal.",true)}};
 // ---- Installieren und offline ----
 let ask=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e;$("inst").hidden=false});
