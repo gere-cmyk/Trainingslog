@@ -89,7 +89,7 @@ h1{font-size:clamp(34px,9.4vw,50px);overflow-wrap:anywhere}
 #esave{flex:1 1 200px;max-width:420px}
 </style>
 <form id="editor" class="band" autocomplete="off" novalidate hidden>
-<h2>Plan bearbeiten</h2><p class="last">Mit „Langhantel“ zeigt dir die Figur oben die Scheiben pro Seite.</p>
+<h2>Plan bearbeiten</h2><p class="last">Die Pause startet von selbst, wenn du einen Satz abhakst. Mit „Langhantel“ zeigt dir die Figur oben die Scheiben pro Seite.</p>
 <div id="plan"></div>
 <button type="button" id="addday" style="margin-top:24px">+ Trainingstag</button>
 <label id="ebar" for="stange">Gewicht der Stange (kg)<input id="stange" inputmode="decimal" maxlength="5"></label>
@@ -123,6 +123,11 @@ h1{font-size:clamp(34px,9.4vw,50px);overflow-wrap:anywhere}
 #nlast{margin-top:6px;overflow-wrap:anywhere}
 #go{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:3;margin-top:26px;padding:14px;border-radius:28px;background:color-mix(in srgb,var(--d) 52%,#0000);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid var(--rim);box-shadow:inset 0 1px 0 #ffffff40,0 14px 40px -10px #000a;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#go{background:var(--d)}}
+#rest{flex:1 1 100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding-bottom:4px}
+#rtime{font:600 34px/1 Oxanium,sans-serif;font-variant-numeric:tabular-nums}#rnext{grid-column:1;font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rbtn{grid-column:2;grid-row:1/3;display:flex;gap:6px}#rbtn button{min-width:46px;padding:6px 8px}
+#rline{grid-column:1/-1;height:5px;margin-top:9px;border-radius:9px;background:#ffffff33;overflow:hidden}#rline i{display:block;height:100%;border-radius:9px;background:var(--a);transform-origin:0 50%;transition:transform .25s linear}
+.over #rtime{font-size:25px;color:var(--a)}.over #rline i{transform:none!important;animation:puls .8s infinite alternate}@keyframes puls{to{opacity:.35}}
 #seg{flex:1 1 140px;display:flex;gap:4px}#seg i{flex:1;height:6px;border-radius:5px;background:#ffffff33;transition:background .3s}#seg .on{background:var(--a)}#seg .pr{background:#fff}
 #count{font-weight:600;font-size:15px}#save{flex:1 1 60%;font-size:18px;min-height:54px;border-radius:20px;position:relative;overflow:hidden}
 .all #save::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#0000 35%,#ffffffc0 50%,#0000 65%);transform:translateX(-101%);animation:scan 1.9s ease-in-out infinite}
@@ -133,7 +138,7 @@ h1{font-size:clamp(34px,9.4vw,50px);overflow-wrap:anywhere}
 <div id="list"></div>
 <label id="nbox" for="note">Notiz zum Training<textarea id="note" rows="3" maxlength="1000" placeholder="Zum Beispiel: gut geschlafen, Schulter hat gezwickt"></textarea></label>
 <p id="nlast" class="last"></p>
-<div id="go"><p id="msg" role="status">Gespeicherte Trainings werden geladen …</p><span id="seg" aria-hidden="true"></span><span id="count"></span><button id="save" class="main" disabled>Training speichern</button><button type="button" id="cancel" hidden>Bearbeiten abbrechen</button></div>
+<div id="go"><div id="rest" role="group" aria-label="Pausentimer" hidden><span id="rtime" role="timer">0:00</span><span id="rnext"></span><div id="rbtn"><button type="button" id="rminus" aria-label="15 Sekunden kürzer">−15</button><button type="button" id="rplus" aria-label="15 Sekunden länger">+15</button><button type="button" id="rstop" aria-label="Pause beenden">✕</button></div><div id="rline"><i id="rbar"></i></div></div><p id="msg" role="status">Gespeicherte Trainings werden geladen …</p><span id="seg" aria-hidden="true"></span><span id="count"></span><button id="save" class="main" disabled>Training speichern</button><button type="button" id="cancel" hidden>Bearbeiten abbrechen</button></div>
 </form>
 <style>
 #prog>div{padding:20px 18px}#phead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:6px}
@@ -161,7 +166,7 @@ h1{font-size:clamp(34px,9.4vw,50px);overflow-wrap:anywhere}
 #backup>div{padding:20px 18px}#backup p{margin-top:6px}#backup .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#btl{display:grid;gap:6px;margin-top:16px;font-weight:600}#btext{width:100%;min-height:96px;resize:vertical;font:500 16px/1.4 Figtree,sans-serif;color:inherit;background:var(--well);border:1px solid var(--rim);border-radius:18px;padding:12px 14px}#bmsg:empty{display:none}#bmsg{font-weight:600}#bmsg.err{color:var(--red)}
 </style>
 <section id="backup" class="band"><div class="glass"><h2>App und Sicherung</h2><p>Deine Trainings liegen nur auf diesem Gerät. Mit einer Sicherung kannst du sie zurückholen oder auf ein neues Handy mitnehmen.</p><p id="binfo" class="last"></p>
-<div class="row"><button type="button" id="bsave" class="main">Sicherung speichern</button><button type="button" id="bload">Sicherung laden</button><button type="button" id="bpaste" aria-expanded="false">Als Text einfügen</button><button type="button" id="inst" hidden>App installieren</button></div>
+<div class="row"><button type="button" id="bsave" class="main">Sicherung speichern</button><button type="button" id="bload">Sicherung laden</button><button type="button" id="bpaste" aria-expanded="false">Als Text einfügen</button><button type="button" id="melden" hidden>Pausen-Meldung einschalten</button><button type="button" id="inst" hidden>App installieren</button></div>
 <input type="file" id="bfile" hidden aria-label="Sicherungsdatei">
 <label id="btl" for="btext" hidden>Kopierte Sicherung hier einfügen<textarea id="btext" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
 <p id="bmsg" role="status"></p><div class="row" id="bask" hidden><button type="button" id="byes" class="main">Übernehmen</button><button type="button" id="bno">Abbrechen</button></div></div></section>
@@ -253,6 +258,34 @@ function table(){
  const ed=S().edit;$("copy").hidden=!any||!!ed;$("save").textContent=ed?"Änderungen speichern":"Training speichern";$("cancel").hidden=!ed;paint();bar();
 }
 
+// ---- Pausentimer: rechnet mit der Uhrzeit, läuft also auch nach Neuladen richtig weiter ----
+const PAUSEN=[0,30,45,60,75,90,120,150,180,240,300],pauseOf=e=>PAUSEN.includes(e.pause)?e.pause:e.lh?150:90;
+const mmss=x=>Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
+let rest=null,restT,lastSec=-1,lock=null;
+const keepRest=()=>{try{rest?localStorage.setItem("log-pause",JSON.stringify(rest)):localStorage.removeItem("log-pause")}catch{}};
+const awake=async on=>{try{if(on&&!lock&&!document.hidden){lock=await navigator.wakeLock?.request("screen");lock?.addEventListener("release",()=>{lock=null});if(!rest){lock?.release();lock=null}}else if(!on){lock?.release();lock=null}}catch{lock=null}};
+function nextSet(k,i){const L=exs(),a=L.findIndex(e=>e.id===k),o=[...L.slice(a),...L.slice(0,a)];for(const e of o)for(let j=0;j<count(e);j++)if(!isDone(e.id,j))return`Satz ${j+1}, ${e.name}`;return""}
+function startRest(k,i){const e=exs().find(x=>x.id===k),n=e?pauseOf(e):0,next=nextSet(k,i);if(!n||!next)return stopRest();
+ rest={id:k+"-"+i,total:n,end:Date.now()+n*1000,next};lastSec=-1;keepRest();awake(true);runRest()}
+function stopRest(){rest=null;clearInterval(restT);keepRest();awake(false);$("rest").hidden=true;$("rest").classList.remove("over")}
+function runRest(){clearInterval(restT);restT=setInterval(tickRest,250);tickRest()}
+function tickRest(){if(!rest)return stopRest();
+ const ms=rest.end-Date.now(),sec=Math.max(0,Math.ceil(ms/1000)),over=ms<=0;$("rest").hidden=false;$("rest").classList.toggle("over",over);
+ $("rnext").textContent=rest.next;$("rbar").style.transform=`scaleX(${Math.max(0,Math.min(1,ms/1000/rest.total))})`;
+ if(over){$("rtime").textContent="Weiter!";if(!rest.rang){rest.rang=true;keepRest();if(ms>-60000)ring()}if(ms<-30000)stopRest();return}
+ if(sec!==lastSec){lastSec=sec;$("rtime").textContent=mmss(sec);if(sec<=3)tone([440])}
+}
+function ring(){awake(false);try{navigator.vibrate?.([250,120,250,120,450])}catch{}tone([660,880,660,880,1175]);
+ if(document.hidden){if(notify()&&"serviceWorker"in navigator)navigator.serviceWorker.ready.then(w=>w.showNotification("Pause vorbei",{body:rest?.next||"Weiter geht's",tag:"pause",renotify:true,icon:"icon-192.png",vibrate:[250,120,250,120,450]})).catch(()=>{})}
+ else{talk("Pause vorbei, weiter geht's!");move("hop")}}
+const shift=d=>{if(!rest)return;const now=Date.now();if(rest.end<now)rest.end=now;rest.end+=d*1000;if(rest.end<=now)return stopRest();rest.rang=false;rest.total=Math.max(rest.total,Math.ceil((rest.end-now)/1000));lastSec=-1;keepRest();awake(true);tickRest()};
+$("rminus").onclick=()=>shift(-15);$("rplus").onclick=()=>shift(15);$("rstop").onclick=()=>stopRest();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&rest){tickRest();if(rest&&!rest.rang)awake(true)}});
+const notify=()=>{try{return Notification.permission==="granted"&&localStorage.getItem("log-melden")==="1"}catch{return false}};
+const bell=()=>{const b=$("melden");b.hidden=!("Notification"in window)||!("serviceWorker"in navigator);b.setAttribute("aria-pressed",notify());b.textContent=notify()?"Pausen-Meldung ist an":"Pausen-Meldung einschalten"};
+$("melden").onclick=async()=>{const an=notify();try{if(!an&&await Notification.requestPermission()!=="granted"){bell();return bsay("Dein Handy erlaubt gerade keine Meldungen. Du kannst sie in den App-Einstellungen freigeben.",true)}localStorage.setItem("log-melden",an?"0":"1")}catch{}
+ bell();bsay(notify()?"An: Du bekommst eine Meldung, wenn die Pause vorbei ist und du in einer anderen App bist.":"Aus: keine Meldungen mehr.")};
+
 // ---- Belohnungen ----
 const seen=new Set(),stash={};
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -279,8 +312,9 @@ function move(kind){if(calm())return;const o={duration:kind==="hop"?720:760,easi
  $("pulse").animate([{opacity:.9,transform:"scale(.75)"},{opacity:0,transform:"scale(1.25)"}],{duration:800,easing:"ease-out"})}
 function react(k,i){
  const id=k+"-"+i,ok=isDone(k,i),pr=isPR(k,i),{d,n}=paint();
- if(!ok){seen.delete(id);seen.delete(id+"!");bar();return}
+ if(!ok){seen.delete(id);seen.delete(id+"!");if(rest?.id===id)stopRest();bar();return}
  if(seen.has(id+"!")||(seen.has(id)&&!pr)){bar();return}
+ const heute=!S().edit&&(S().date||today())===today();if(heute&&!seen.has(id)){if(d===n)stopRest();else startRest(k,i)}
  seen.add(id);if(pr)seen.add(id+"!");
  const kg=num(V[id+"-kg"]),y=num(V[id+"-wdh"]),o=setsOf(previous(k),k)[i],row=$(id+"-kg").closest(".set"),e=exs().find(x=>x.id===k);
  pop(row);try{navigator.vibrate?.(pr?[40,50,80]:25)}catch{}
@@ -425,7 +459,7 @@ $("form").onsubmit=async ev=>{
  busy=true;$("save").disabled=true;say("Speichert …");const sent=JSON.stringify(V),neu=!S().edit,before=all.filter(w=>w.id!==id),doc={typ,datum,uebungen:u,namen,gespeichert:Date.now()},notiz=(V["notiz-"+cur]||"").trim();if(notiz)doc.notiz=notiz;
  try{await db.doc("workouts/"+id).set(doc);
   if(JSON.stringify(V)===sent)clear();else{S().edit=id;keep();table()}
-  say(`Gespeichert: ${day(datum)}, ${n} ${n===1?"Satz":"Sätze"}.`);if(neu)party({...doc,id},before)}
+  say(`Gespeichert: ${day(datum)}, ${n} ${n===1?"Satz":"Sätze"}.`);stopRest();if(neu)party({...doc,id},before)}
  catch{say("Speichern hat nicht geklappt. Deine Eingaben sind noch da, versuch es nochmal.",true)}
  busy=false;$("save").disabled=false;
 };
@@ -466,12 +500,12 @@ function drawEditor(){
  $("plan").innerHTML=T.map((t,ti)=>{const E=t.ex.filter(e=>!e.weg),R=t.ex.filter(e=>e.weg);
   return `<section class="tag" data-t="${esc(t.id)}"><div class="dayrow"><label>Name des Tages<input data-f="name" id="n-${esc(t.id)}" maxlength="30" value="${esc(t.name)}"></label><label>Farbe<select data-f="farbe" id="f-${esc(t.id)}">${Object.entries(FARBEN).map(([k,n])=>`<option value="${k}" ${k===t.farbe?"selected":""}>${n}</option>`).join("")}</select></label></div>
   <div class="acts">${btn("up","↑",t.name+" nach vorn",!ti)}${btn("down","↓",t.name+" nach hinten",ti===T.length-1)}${btn("weg","Tag entfernen","",T.length<2)}</div>
-  <ul>${E.map((e,i)=>`<li data-e="${esc(e.id)}"><label>Übung ${i+1}<input data-f="name" id="n-${esc(e.id)}" maxlength="40" value="${esc(e.name)}"></label><div class="acts"><label class="in">Sätze <select data-f="sets" id="s-${esc(e.id)}">${Array.from({length:MAX},(_,j)=>`<option ${j+1===e.sets?"selected":""}>${j+1}</option>`).join("")}</select></label><label class="in"><input type="checkbox" data-f="lh" id="l-${esc(e.id)}" ${e.lh?"checked":""}> Langhantel</label><span>${btn("up","↑",e.name+" nach oben",!i)}${btn("down","↓",e.name+" nach unten",i===E.length-1)}${btn("weg","Entfernen",e.name+" entfernen")}</span></div></li>`).join("")}</ul>
+  <ul>${E.map((e,i)=>`<li data-e="${esc(e.id)}"><label>Übung ${i+1}<input data-f="name" id="n-${esc(e.id)}" maxlength="40" value="${esc(e.name)}"></label><div class="acts"><label class="in">Sätze <select data-f="sets" id="s-${esc(e.id)}">${Array.from({length:MAX},(_,j)=>`<option ${j+1===e.sets?"selected":""}>${j+1}</option>`).join("")}</select></label><label class="in">Pause <select data-f="pause" id="p-${esc(e.id)}">${PAUSEN.map(x=>`<option value="${x}" ${x===pauseOf(e)?"selected":""}>${x?mmss(x):"Aus"}</option>`).join("")}</select></label><label class="in"><input type="checkbox" data-f="lh" id="l-${esc(e.id)}" ${e.lh?"checked":""}> Langhantel</label><span>${btn("up","↑",e.name+" nach oben",!i)}${btn("down","↓",e.name+" nach unten",i===E.length-1)}${btn("weg","Entfernen",e.name+" entfernen")}</span></div></li>`).join("")}</ul>
   ${btn("neu","+ Übung")}${R.length?`<div class="back"><p>Entfernte Übungen, alte Werte bleiben gespeichert</p>${R.map(e=>`<span data-e="${esc(e.id)}">${btn("back",esc(e.name)+" zurückholen")}</span>`).join("")}</div>`:""}</section>`}).join("")
  +(X.length?`<div class="back"><p>Entfernte Tage, ihre Trainings bleiben gespeichert</p>${X.map(t=>`<span data-t="${esc(t.id)}">${btn("back",esc(t.name)+" zurückholen")}</span>`).join("")}</div>`:"");
 }
 const find=n=>{const t=P.tage.find(x=>x.id===n.closest("[data-t]")?.dataset.t),i=n.closest("[data-e]")?.dataset.e;return{t,e:i&&t.ex.find(x=>x.id===i)}};
-$("plan").oninput=ev=>{const f=ev.target.dataset.f;if(!f)return;const{t,e}=find(ev.target),o=e||t;o[f]=f==="lh"?ev.target.checked:f==="sets"?+ev.target.value:ev.target.value;ev.target.classList.remove("bad");keep()};
+$("plan").oninput=ev=>{const f=ev.target.dataset.f;if(!f)return;const{t,e}=find(ev.target),o=e||t;o[f]=f==="lh"?ev.target.checked:f==="sets"||f==="pause"?+ev.target.value:ev.target.value;ev.target.classList.remove("bad");keep()};
 $("stange").oninput=()=>{P.stangeText=$("stange").value;$("stange").classList.remove("bad");keep()};
 $("plan").onclick=ev=>{
  const b=ev.target.closest("button"),a=b?.dataset.a;if(!a)return;
@@ -520,7 +554,7 @@ function readBackup(j){ // nur bekannte Felder übernehmen
   if(c==="workouts"&&/^\d{4}-\d\d-\d\d$/.test(d.datum)){const u={},namen={};
    for(const[e,a]of Object.entries(d.uebungen||{})){if(!okId(e)||!Array.isArray(a))continue;const s=a.slice(0,30).map(q=>({kg:+q?.kg,wdh:+q?.wdh})).filter(q=>q.kg>=0&&q.wdh>0&&isFinite(q.kg)&&isFinite(q.wdh));if(s.length){u[e]=s;namen[e]=txt(d.namen?.[e],40)||"Übung"}}
    if(Object.keys(u).length){const w={typ:okId(d.typ)?d.typ:"push",datum:d.datum,uebungen:u,namen,gespeichert:+d.gespeichert||0};if(txt(d.notiz,1000))w.notiz=txt(d.notiz,1000);out.push([k,w])}}
-  else if(k==="config/plan"&&Array.isArray(d.tage)){const tage=d.tage.filter(t=>okId(t?.id)&&Array.isArray(t.ex)).map(t=>({id:t.id,name:txt(t.name,30)||"Tag",farbe:FARBEN[t.farbe]?t.farbe:"gelb",weg:!!t.weg,ex:t.ex.filter(e=>okId(e?.id)).map(e=>({id:e.id,name:txt(e.name,40)||"Übung",sets:Math.min(MAX,Math.max(1,Math.round(+e.sets)||3)),lh:!!e.lh,weg:!!e.weg}))}));
+  else if(k==="config/plan"&&Array.isArray(d.tage)){const tage=d.tage.filter(t=>okId(t?.id)&&Array.isArray(t.ex)).map(t=>({id:t.id,name:txt(t.name,30)||"Tag",farbe:FARBEN[t.farbe]?t.farbe:"gelb",weg:!!t.weg,ex:t.ex.filter(e=>okId(e?.id)).map(e=>({id:e.id,name:txt(e.name,40)||"Übung",sets:Math.min(MAX,Math.max(1,Math.round(+e.sets)||3)),lh:!!e.lh,weg:!!e.weg,...(PAUSEN.includes(e.pause)?{pause:e.pause}:{})}))}));
    if(tage.some(t=>!t.weg))out.push([k,{stange:+d.stange>=0?+d.stange:20,tage}])}}
  return out;
 }
@@ -541,8 +575,9 @@ addEventListener("appinstalled",()=>{$("inst").hidden=true});
 $("inst").onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$("inst").hidden=true};
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
-tonLabel();show("push");document.fonts?.ready.then(thumb);
+tonLabel();bell();show("push");document.fonts?.ready.then(thumb);
 try{put(JSON.parse(localStorage.getItem(KEY)))}catch{}
+try{rest=JSON.parse(localStorage.getItem("log-pause"));if(rest&&rest.end>Date.now()-30000&&rest.total>0){awake(true);runRest()}else stopRest()}catch{stopRest()}
 let lastW=0;const ro=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!==lastW){lastW=w;bar();chart();thumb()}});ro.observe(document.body);
 (async()=>{
  try{await store.ready;db=store;navigator.storage?.persist?.().catch(()=>{})}catch{}

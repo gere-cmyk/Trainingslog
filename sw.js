@@ -12,3 +12,5 @@ self.addEventListener("fetch",e=>{
   return}
  e.respondWith(caches.match(q,{ignoreSearch:true}).then(r=>r||fetch(q)));
 });
+// Tipp auf die Pausen-Meldung öffnet die App wieder
+self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(c=>c.length?c[0].focus():self.clients.openWindow("./")))});
